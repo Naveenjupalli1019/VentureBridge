@@ -12,7 +12,7 @@ services:
       - key: COOKIE_SECURE
         value: "true"
       - key: FRONTEND_ORIGIN
-        value: https://www.venturebridge.com
+        value: https://venturebridge-web.onrender.com
       - key: DATABASE_URL
         fromDatabase:
           name: venturebridge-db
@@ -21,6 +21,10 @@ services:
         generateValue: true
       - key: TRUSTED_PROXY
         value: "false"
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_API_KEY
+        sync: false
 
   - type: web
     name: venturebridge-web
@@ -30,14 +34,11 @@ services:
     buildCommand: npm ci && npm run build
     startCommand: npm start
     healthCheckPath: /
-    domains:
-      - www.venturebridge.com
     envVars:
       - key: BACKEND_URL
-        fromService:
-          type: web
-          name: venturebridge-api
-          property: host
+        value: https://venturebridge-api.onrender.com
+      - key: NODE_VERSION
+        value: "20"
       - key: NEXT_TELEMETRY_DISABLED
         value: "1"
 
