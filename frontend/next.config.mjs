@@ -1,5 +1,10 @@
 /** @type {import('next').NextConfig} */
-const BACKEND_URL = process.env.BACKEND_URL || "http://127.0.0.1:8000";
+const configuredBackendUrl = process.env.BACKEND_URL;
+const BACKEND_URL = configuredBackendUrl
+  ? configuredBackendUrl.startsWith("http")
+    ? configuredBackendUrl
+    : `https://${configuredBackendUrl}`
+  : "http://127.0.0.1:8000";
 
 const nextConfig = {
   poweredByHeader: false,

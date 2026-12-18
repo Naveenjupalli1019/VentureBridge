@@ -1,0 +1,46 @@
+services:
+  - type: web
+    name: venturebridge-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: FRONTEND_ORIGIN
+        value: https://www.venturebridge.com
+      - key: DATABASE_URL
+        fromDatabase:
+          name: venturebridge-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: TRUSTED_PROXY
+        value: "false"
+
+  - type: web
+    name: venturebridge-web
+    runtime: node
+    plan: free
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    domains:
+      - www.venturebridge.com
+    envVars:
+      - key: BACKEND_URL
+        fromService:
+          type: web
+          name: venturebridge-api
+          property: host
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+
+databases:
+  - name: venturebridge-db
+    plan: free

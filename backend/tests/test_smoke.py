@@ -10,6 +10,7 @@ import pytest
 
 from app.core import rate_limit
 from app.core.config import settings
+from app.db.url import normalize_database_url
 from app.core.logging import LOGGER_NAME, configure_logging
 from app.core.security import (
     TokenError, create_access_token, decode_access_token, hash_token, password_policy_error,
@@ -41,6 +42,18 @@ def test_weights_sum_to_100():
     assert sum(scoring.WEIGHTS.values()) == 100
     assert list(scoring.WEIGHTS.values()) == [15, 15, 15, 15, 10, 10, 10, 10]
     assert len(scoring.DIMENSIONS) == 8
+
+
+def test_normalize_database_url_for_render_postgres():
+    assert normalize_database_url("postgres://user:pass@db:5432/app") == (
+        "postgresql+psycopg://user:pass@db:5432/app"
+    )
+    assert normalize_database_url("postgresql://user:pass@db:5432/app") == (
+        "postgresql+psycopg://user:pass@db:5432/app"
+    )
+    assert normalize_database_url("postgresql+psycopg://user:pass@db:5432/app") == (
+        "postgresql+psycopg://user:pass@db:5432/app"
+    )
 
 
 def test_overall_rounds_half_up():

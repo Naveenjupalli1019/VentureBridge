@@ -75,6 +75,14 @@ npm run dev
 
 Open **http://localhost:3000** (use `localhost`, not `127.0.0.1`: the CSRF origin check compares against `FRONTEND_ORIGIN=http://localhost:3000`). `BACKEND_URL` defaults to `http://localhost:8000`.
 
+## Option 3: Render preview
+
+The `render.yaml` Blueprint provisions the Next.js frontend, FastAPI backend and PostgreSQL database on Render's free tier. To publish it, sign in to Render, choose **New → Blueprint**, connect this repository, and apply the Blueprint. Render builds and deploys the services from the default branch.
+
+The Blueprint attaches `www.venturebridge.com` to the frontend. Follow Render's custom-domain instructions to point that domain's DNS records to Render; the domain must be verified before it serves traffic. The backend is a separate public HTTPS service on the free tier, while the browser still sends requests through the frontend's `/api/*` rewrite. Keep the configured HTTPS origin and secure cookies enabled.
+
+This is a preview, not a production hosting plan: free web services can sleep when idle, and the free database is temporary and has limited storage. Do not store important user data there. The database connection is migrated automatically at backend startup; demo users are not seeded in production. For persistent production use, move to paid services and a persistent database before accepting real user data. Leave `GEMINI_API_KEY` unset to use mock AI, or add it as a secret in the backend service settings.
+
 ## Environment variables
 
 Copy `.env.example` to `backend/.env` (Windows path) or `.env` (Docker). Never commit real values. No secret uses a `NEXT_PUBLIC_` prefix.
@@ -135,7 +143,7 @@ No email is sent. When someone requests a reset, the backend writes the time-lim
 
 - **Google Fonts need network access at build time.** `next/font/google` downloads the fonts during `npm run build` and `npm run dev`.
 - **Run the backend with one worker.** Rate limits (login, register, password reset, AI) are kept in process memory. Several workers or instances would each keep their own counters. With `TRUSTED_PROXY=false` all browsers reach the backend through Next.js, so per-IP limits apply per proxy address.
-- **Do not expose the backend port publicly.** Only Next.js should reach port 8000. Compose binds it to `127.0.0.1`, and the local commands above use `--host 127.0.0.1`.
+- **Keep the backend private in local/Docker deployments.** Compose binds it to `127.0.0.1`, and the local commands above use `--host 127.0.0.1`. The free Render preview uses a public HTTPS backend service because Render's free services do not provide private networking; the API still enforces its origin and CSRF checks.
 - **Privacy rules are enforced in the backend.** Investors see only discoverable startups and only the sections the founder shares, and the founder's name only after an accepted connection. Mentors see a startup and its roadmap only while a mentorship is accepted. Others get 404. No email address appears in any payload about another user.
 
 ## Colours outside the brand palette
